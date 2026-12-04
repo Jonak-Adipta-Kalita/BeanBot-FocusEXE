@@ -23,13 +23,24 @@ class DiscordBot(commands.Bot):
         self.db = Database()
 
     async def setup_hook(self):
-        await self.load_extension("src.allocation")
+        # await self.load_extension("src.allocation")
+        await self.load_extension("src.faction_tracker")
+
+        guild = discord.Object(id=credentials.SERVER_ID)
+        self.tree.copy_global_to(guild=guild)
+        await self.tree.sync(guild=guild)
 
     async def on_connect(self):
         print("Bot Connected!")
 
     async def on_disconnect(self):
         print("Bot is Disconnected!!")
+
+    async def close(self):
+        for ext in list(self.extensions):
+            await self.unload_extension(ext)
+        self.db.close()
+        await super().close()
 
 
 if __name__ == "__main__":
