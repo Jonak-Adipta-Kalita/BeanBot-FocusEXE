@@ -144,6 +144,19 @@ class FactionTracker(commands.Cog):
             allowed_mentions=discord.AllowedMentions.none(),
         )
 
+    @app_commands.command(name="vctop", description="Top members by VC time")
+    async def vctop(self, interaction: discord.Interaction):
+        self.flush()
+        rows = self.bot.db.get_top_users(10)
+        lines = [
+            f"**{i}.** <@{uid}>: {fmt_duration(sec)}"
+            for i, (uid, sec) in enumerate(rows, start=1)
+        ]
+        await interaction.response.send_message(
+            "\n".join(lines) or "No data yet.",
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+
 
 async def setup(bot: DiscordBot):
     await bot.add_cog(FactionTracker(bot))
