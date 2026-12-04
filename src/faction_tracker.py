@@ -23,7 +23,11 @@ def fmt_duration(seconds: int) -> str:
 
 
 def is_counted(channel: discord.abc.GuildChannel | None) -> bool:
-    return channel is not None and channel != channel.guild.afk_channel
+    if channel is None:
+        return False
+    if channel.id in credentials.IGNORED_VC_IDS:
+        return False
+    return channel != channel.guild.afk_channel
 
 
 class FactionTracker(commands.Cog):
@@ -115,10 +119,8 @@ class FactionTracker(commands.Cog):
             for i, (role_id, seconds, members) in enumerate(totals, start=1):
                 role = interaction.guild.get_role(role_id)
                 name = role.name if role else f"Unknown ({role_id})"
-                lines.append(
-                    f"**{i}. {name}**: {fmt_duration(seconds)
-                                        } ({members} members)"
-                )
+                lines.append(f"**{i}. {name}**: {fmt_duration(seconds)
+                                        } ({members} members)")
             embed.description = "\n".join(lines)
 
         await interaction.response.send_message(embed=embed)
